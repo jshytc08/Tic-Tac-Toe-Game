@@ -39,7 +39,11 @@ npx playwright install chromium
 npm run check
 ```
 
-This checks formatting, runs Node game/storage tests, builds production assets, and runs Chromium integration, keyboard, automated accessibility, and viewport checks. Individual commands: `npm test`, `npm run build`, and `npm run test:e2e` (build first). Use `npm run format` to format sources. Screenshots are written to ignored `test-results/`. Automated accessibility checks supplement manual keyboard and visual review; they do not certify every assistive technology.
+This checks formatting, runs Node game/storage tests, builds production assets, and runs Chromium integration, keyboard, automated accessibility, viewport, and GitHub Pages subdirectory checks. Individual commands: `npm test`, `npm run build`, `npm run test:e2e`, and `npm run test:pages` (build before browser tests). Use `npm run format` to format sources. Screenshots are written to ignored `test-results/`. Automated accessibility checks supplement manual keyboard and visual review; they do not certify every assistive technology.
+
+## GitHub Pages
+
+The workflow verifies every change and deploys the tested `dist/` artifact only from the default branch after Pages is configured to use **GitHub Actions**. See [GitHub Pages setup and verification](docs/GITHUB_PAGES.md) for the one-time setup, expected URL, and troubleshooting. Preparing this workflow locally does not push or publish it.
 
 See [architecture and maintenance](docs/ARCHITECTURE.md), [change history](CHANGELOG.md), and [agent workflow](AGENTS.md).
 

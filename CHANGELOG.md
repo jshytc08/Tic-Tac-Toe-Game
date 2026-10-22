@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.1.1 — 2026-10-22
+
+- Added verified-artifact GitHub Pages deployment on the default branch, with pull requests restricted to checks.
+- Added strict production-subdirectory browser coverage for assets, complete matches, persistence, computer play, and mobile layout.
+- Documented Pages setup, relative build paths, and deployment troubleshooting.
+
 ## 2.1.0 — 2026-10-22
 
 - Added configurable 1–99 round matches, early clinching, final winners/draws, locked finished matches, and replay with retained preferences.
