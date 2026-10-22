@@ -2,6 +2,8 @@
 
 A small browser game for a friend on the same device or a computer opponent. Built with vanilla JavaScript, local CSS, and Vite; no runtime framework, remote fonts, or CDN styles.
 
+The responsive ivory-and-green interface keeps the board, controls, setup, and scores together on desktop and stacks them on mobile. Typography uses the device's system font, with larger mobile inputs to keep editing comfortable.
+
 ## Run locally
 
 Use Node.js 22.12+ (Node 24 recommended) and npm.

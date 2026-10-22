@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.2 — 2026-10-22
+
+- Refined the ivory-and-green interface with consistent system typography, readable form controls, balanced spacing, and quieter borders and shadows.
+- Reorganized the game into a compact board panel with setup and scores alongside it on desktop, and stacked panels on mobile.
+- Removed oversized promotional headings and redundant decorative labels; retained keyboard focus, reduced-motion support, and all game behavior.
+
 ## 2.0.1 — 2026-10-22
 
 - Fixed the hard-coded X starter: completed rounds now alternate opening players while keeping player marks and scores stable.

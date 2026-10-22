@@ -4,6 +4,8 @@
 
 `index.html` owns semantic structure. `src/style.css` owns responsive layout, focus styles, and reduced-motion support. `src/main.js` binds UI events, schedules computer replies, updates scores, and saves state. `src/game.js` is a pure rules/AI module without browser dependencies. `src/storage.js` validates saved data and rebuilds the board and turn from legal move history.
 
+The desktop layout places the board in one panel and setup/scores beside it. Below 760px it stacks game, scores, then setup in DOM order. The board caps at 324px, controls have visible focus, and system fonts avoid network/font-loading dependencies. Keep compactness in balance with readable text and touch targets when changing layout.
+
 ## State invariants
 
 - Marks X and O are stable identities; names are display text inserted with `textContent`.

@@ -20,20 +20,16 @@
     <main class="shell">
       <header class="masthead">
         <a class="brand" href="./" aria-label="Little Games Club home"
-          ><span class="brand-icon" aria-hidden="true">×○</span> LITTLE GAMES
-          CLUB</a
-        ><span class="edition">01 / TIC TAC TOE</span>
+          ><span class="brand-icon" aria-hidden="true">×○</span> Little Games
+          Club</a
+        ><span class="edition">A little friendly competition</span>
       </header>
       <section class="intro">
-        <p class="eyebrow">A CLASSIC FOR A REASON</p>
         <h1>Your next move.</h1>
-        <p>
-          A little strategy. A little friendly competition.<br />Three in a row
-          is all it takes.
-        </p>
+        <p>Three in a row. One good reason for a little break.</p>
       </section>
       <div class="layout">
-        <section class="play-area" aria-label="Game">
+        <section class="play-area panel" aria-label="Game">
           <div class="game-heading">
             <div>
               <p class="eyebrow" id="round">ROUND 01</p>
@@ -81,8 +77,7 @@
           <button id="reset" class="text-button">Reset match & scores</button>
         </section>
         <section class="settings panel" aria-labelledby="setup-title">
-          <p class="eyebrow">MAKE IT YOUR GAME</p>
-          <h2 id="setup-title">The lineup</h2>
+          <h2 id="setup-title">Game setup</h2>
           <label for="mode">Play against</label
           ><select id="mode">
             <option value="local">A friend · same device</option>
@@ -96,38 +91,37 @@
               <option value="hard">Hard · perfect play</option>
             </select>
           </div>
-          <label for="name-x"><span class="x">X</span> Player one</label
-          ><input
-            id="name-x"
-            maxlength="24"
-            placeholder="Player one"
-            autocomplete="off"
-          />
-          <label for="name-o"
-            ><span class="o">O</span>
-            <span id="o-label">Player two</span></label
-          ><input
-            id="name-o"
-            maxlength="24"
-            placeholder="Player two"
-            autocomplete="off"
-          />
-          <p class="hint">
-            Players take turns opening each round. Changing opponent or
-            difficulty starts a fresh match.
-          </p>
-          <div class="rule">
-            <span aria-hidden="true">↗</span>
-            <p>
-              <strong>Keep it simple.</strong><br />Connect three marks
-              horizontally, vertically, or diagonally.
-            </p>
+          <div class="player-fields">
+            <div>
+              <label for="name-x"><span class="x">X</span> Player one</label
+              ><input
+                id="name-x"
+                maxlength="24"
+                placeholder="Player one"
+                autocomplete="off"
+              />
+            </div>
+            <div>
+              <label for="name-o"
+                ><span class="o">O</span>
+                <span id="o-label">Player two</span></label
+              ><input
+                id="name-o"
+                maxlength="24"
+                placeholder="Player two"
+                autocomplete="off"
+              />
+            </div>
           </div>
+          <p class="hint">
+            The opening turn alternates each round. Changing setup resets the
+            match.
+          </p>
         </section>
       </div>
       <footer>
-        <span>Good moves. Better company.</span
-        ><span>BUILT FOR A LITTLE BREAK.</span>
+        <span>Good moves. Better company.</span>
+        <span>Connect three horizontally, vertically, or diagonally.</span>
       </footer>
       <dialog
         id="reset-dialog"
