@@ -74,17 +74,46 @@ select:focus-visible {
   letter-spacing: -0.2px;
 }
 .brand-icon {
-  display: grid;
-  place-items: center;
+  display: block;
+  flex: 0 0 36px;
   width: 36px;
   height: 36px;
   background: var(--green);
   color: white;
   border-radius: 10px;
-  font-size: 24px;
-  font-weight: 400;
-  letter-spacing: -3px;
-  padding-right: 3px;
+}
+.rounds-control {
+  display: flex;
+  gap: 8px;
+}
+.rounds-control input {
+  flex: 1;
+  width: 0;
+}
+.field-help {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 11px;
+}
+#rounds-feedback:empty {
+  display: none;
+}
+.match-result {
+  margin-top: 16px;
+  padding: 14px;
+  border: 1px solid #b8cdb4;
+  border-radius: 10px;
+  background: #edf4e8;
+}
+.match-result h3 {
+  margin: 0 0 4px;
+  font-size: 14px;
+}
+.match-result p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  overflow-wrap: anywhere;
 }
 .edition {
   font-size: 12px;

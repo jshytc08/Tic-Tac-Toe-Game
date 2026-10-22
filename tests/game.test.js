@@ -126,6 +126,7 @@ test("O-first rounds preserve their starter through moves and undo", () => {
 test("storage restores O-first rounds and migrates legacy saves without changing played marks", () => {
   const state = initialState();
   state.roundNumber = 2;
+  state.scores.draw = 1;
   state.round = move(freshRound("O"), 4);
   assert.deepEqual(restore(JSON.stringify(state)), state);
   delete state.round.starter;

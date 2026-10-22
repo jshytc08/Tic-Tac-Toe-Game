@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.1.0 — 2026-10-22
+
+- Added configurable 1–99 round matches, early clinching, final winners/draws, locked finished matches, and replay with retained preferences.
+- Added round-limit validation, saved-match migration, and match-flow regression tests, including keyboard locking and pending computer cancellation.
+- Replaced Little Games Club branding with Tic Tac Toe and a shared board logo/favicon.
+
 ## 2.0.2 — 2026-10-22
 
 - Refined the ivory-and-green interface with consistent system typography, readable form controls, balanced spacing, and quieter borders and shadows.

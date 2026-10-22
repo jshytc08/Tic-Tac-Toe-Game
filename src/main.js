@@ -1,5 +1,6 @@
 import { freshRound, move, undo, result, chooseMove, other } from "./game.js";
 import { initialState, restore, STORAGE_KEY } from "./storage.js";
+import { matchResult, validRoundLimit } from "./match.js";
 
 const $ = (id) => document.getElementById(id);
 let state = initialState(),
@@ -33,6 +34,7 @@ function save() {
   }
 }
 function play(index) {
+  if (matchResult(state)) return;
   const next = move(state.round, index);
   if (next === state.round) return;
   state.round = next;
@@ -43,24 +45,34 @@ function play(index) {
 function render() {
   clearTimeout(timer);
   const end = result(state.round.board);
+  const final = matchResult(state);
   const thinking =
     !end && state.mode === "computer" && state.round.turn === "O";
-  $("status").textContent = end
-    ? end.winner === "draw"
-      ? "A well-played draw."
-      : `${name(end.winner)} wins!`
-    : thinking
-      ? "Computer is thinking…"
-      : `${name(state.round.turn)}'s turn`;
+  $("status").textContent = final
+    ? final.winner === "draw"
+      ? "Match drawn."
+      : `${name(final.winner)} wins the match!`
+    : end
+      ? end.winner === "draw"
+        ? "A well-played draw."
+        : `${name(end.winner)} wins!`
+      : thinking
+        ? "Computer is thinking…"
+        : `${name(state.round.turn)}'s turn`;
   $("round").textContent =
-    `ROUND ${String(state.roundNumber).padStart(2, "0")}`;
-  $("turn").textContent = end
-    ? end.winner === "draw"
-      ? "="
-      : end.winner
-    : state.round.turn;
+    `ROUND ${String(state.roundNumber).padStart(2, "0")} OF ${state.roundLimit}`;
+  $("match-result").hidden = !final;
+  if (final) {
+    $("match-summary").textContent =
+      `${name("X")}: ${state.scores.X} · ${name("O")}: ${state.scores.O} · Draws: ${state.scores.draw}. ${final.played} of ${state.roundLimit} ${state.roundLimit === 1 ? "round" : "rounds"} played${final.remaining ? " — lead secured early" : ""}.`;
+  }
+  $("keyboard-help").textContent = final
+    ? "Match complete. Choose Play again for a fresh match."
+    : "Tab to a square. Enter or Space to make your move.";
+  const displayedMark = final?.winner || end?.winner || state.round.turn;
+  $("turn").textContent = displayedMark === "draw" ? "=" : displayedMark;
   $("turn").className =
-    `turn-badge ${end?.winner === "draw" ? "" : (end?.winner || state.round.turn).toLowerCase()}`;
+    `turn-badge ${displayedMark === "draw" ? "" : displayedMark.toLowerCase()}`;
   cells.forEach((cell, index) => {
     const mark = state.round.board[index];
     cell.textContent = mark || "";
@@ -75,11 +87,12 @@ function render() {
     );
   });
   $("next").innerHTML =
-    `${end ? "Next round" : "Restart round"} <span aria-hidden="true">↗</span>`;
+    `${final ? "Play again" : end ? "Next round" : "Restart round"} <span aria-hidden="true">↗</span>`;
   $("undo").disabled =
-    state.mode === "computer"
+    Boolean(final) ||
+    (state.mode === "computer"
       ? !state.round.board.includes("X")
-      : state.round.history.length === 0;
+      : state.round.history.length === 0);
   for (const mark of ["X", "O"]) {
     $(`score-${mark.toLowerCase()}`).textContent = state.scores[mark];
     $(`label-${mark.toLowerCase()}`).textContent = name(mark);
@@ -100,12 +113,19 @@ function render() {
     );
 }
 function resetMatch() {
+  $("round-limit").value = state.roundLimit;
+  $("rounds-feedback").textContent = "";
   state.scores = { X: 0, O: 0, draw: 0 };
   state.roundNumber = 1;
   state.round = freshRound();
   render();
 }
 $("next").addEventListener("click", () => {
+  if (matchResult(state)) {
+    resetMatch();
+    cells[0].focus();
+    return;
+  }
   const completed = Boolean(result(state.round.board));
   const starter = completed ? other(state.round.starter) : state.round.starter;
   if (completed) state.roundNumber++;
@@ -114,6 +134,7 @@ $("next").addEventListener("click", () => {
   cells[0].focus();
 });
 $("undo").addEventListener("click", () => {
+  if (matchResult(state)) return;
   const end = result(state.round.board);
   if (end) state.scores[end.winner]--;
   state.round = undo(state.round, state.mode === "computer");
@@ -132,6 +153,18 @@ for (const mark of ["X", "O"]) {
     render();
   });
 }
+$("round-limit").value = state.roundLimit;
+$("rounds-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const limit = $("round-limit").valueAsNumber;
+  if (!validRoundLimit(limit)) return;
+  if (limit !== state.roundLimit) {
+    state.roundLimit = limit;
+    resetMatch();
+  }
+  $("rounds-feedback").textContent =
+    `Match set to ${limit} ${limit === 1 ? "round" : "rounds"}.`;
+});
 $("reset").addEventListener("click", () => {
   $("reset-dialog").returnValue = "cancel";
   $("reset-dialog").showModal();

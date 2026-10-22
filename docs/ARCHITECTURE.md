@@ -4,6 +4,8 @@
 
 `index.html` owns semantic structure. `src/style.css` owns responsive layout, focus styles, and reduced-motion support. `src/main.js` binds UI events, schedules computer replies, updates scores, and saves state. `src/game.js` is a pure rules/AI module without browser dependencies. `src/storage.js` validates saved data and rebuilds the board and turn from legal move history.
 
+`src/match.js` owns finite match rules: integer limits from 1–99 (default 5), final winner/draw, and early clinching. `public/logo.svg` supplies the Tic Tac Toe header mark and favicon.
+
 The desktop layout places the board in one panel and setup/scores beside it. Below 760px it stacks game, scores, then setup in DOM order. The board caps at 324px, controls have visible focus, and system fonts avoid network/font-loading dependencies. Keep compactness in balance with readable text and touch targets when changing layout.
 
 ## State invariants
@@ -11,6 +13,8 @@ The desktop layout places the board in one panel and setup/scores beside it. Bel
 - Marks X and O are stable identities; names are display text inserted with `textContent`.
 - Each round records its `starter`. X opens a new match; completed rounds alternate the starter. Moves alternate marks and stop after a win/draw.
 - A terminal move increments exactly one score. Undo removes that score before restoring the earlier round.
+- At the end of a round, a match finishes when the round limit is reached or the absolute win lead exceeds the remaining rounds. Drawn rounds consume a round. Completed matches lock board/undo; replay resets scores and starter while retaining preferences. Results are derived from state rather than saved as a separate flag.
+- Applying a changed round limit resets the match and cancels scheduled replies. Native form constraints and the pure validator reject invalid values. Modern saves must have a completed-round score total consistent with round number/history. Legacy saves without a limit receive `max(5, current round)`; unsupported limits or invalid state reset safely.
 - Advancing a finished round increments its number, retains its score, and switches its starter. Restarting an unfinished round keeps its number and starter. Undo rebuilds from that starter; computer undo removes moves back to the last human decision, retaining any opening O move.
 - Computer mode reserves O. Every render cancels the previous pending reply, then schedules one only when a live round needs O. Restart, undo, and settings changes therefore invalidate pending work.
 - Persistence is optional. Saved board/turn values are ignored; validated legal history is replayed from the saved starter. Legacy saves without a starter retain X for rounds already played; empty legacy rounds adopt X on odd rounds and O on even rounds. Invalid data returns a fresh match. There is no cross-tab synchronization.

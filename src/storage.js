@@ -1,4 +1,5 @@
 import { freshRound, move, result } from "./game.js";
+import { DEFAULT_ROUND_LIMIT, validRoundLimit } from "./match.js";
 export const STORAGE_KEY = "little-games.tic-tac-toe.v1";
 export function initialState() {
   return {
@@ -7,6 +8,7 @@ export function initialState() {
     names: { X: "", O: "" },
     scores: { X: 0, O: 0, draw: 0 },
     roundNumber: 1,
+    roundLimit: DEFAULT_ROUND_LIMIT,
     round: freshRound(),
   };
 }
@@ -62,6 +64,12 @@ export function restore(raw) {
     }
     const end = result(round.board);
     if (end && data.scores[end.winner] < 1) return base;
+    const roundLimit =
+      data.roundLimit ?? Math.max(DEFAULT_ROUND_LIMIT, data.roundNumber);
+    if (!validRoundLimit(roundLimit) || data.roundNumber > roundLimit)
+      return base;
+    const completed = data.scores.X + data.scores.O + data.scores.draw;
+    if (completed !== data.roundNumber - 1 + Number(Boolean(end))) return base;
     return {
       ...base,
       mode: data.mode,
@@ -69,6 +77,7 @@ export function restore(raw) {
       names: data.names,
       scores: data.scores,
       roundNumber: data.roundNumber,
+      roundLimit,
       round,
     };
   } catch {

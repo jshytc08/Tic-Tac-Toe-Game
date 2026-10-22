@@ -7,21 +7,24 @@
       name="description"
       content="A little friendly competition. Play tic-tac-toe with a friend or challenge the computer."
     />
-    <meta name="theme-color" content="#f6f4ee" />
-    <title>Tic Tac Toe — Your next move</title>
-    <link
-      rel="icon"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231e6758'/%3E%3Cpath d='m20 20 24 24m0-24L20 44' stroke='%23fff' stroke-width='7' stroke-linecap='round'/%3E%3C/svg%3E"
-    />
+    <meta name="theme-color" content="#f5f4ee" />
+    <title>Tic Tac Toe — Play a match</title>
+    <link rel="icon" href="/logo.svg" />
     <link rel="stylesheet" href="/src/style.css" />
     <script type="module" src="/src/main.js"></script>
   </head>
   <body>
     <main class="shell">
       <header class="masthead">
-        <a class="brand" href="./" aria-label="Little Games Club home"
-          ><span class="brand-icon" aria-hidden="true">×○</span> Little Games
-          Club</a
+        <a class="brand" href="./" aria-label="Tic Tac Toe home"
+          ><img
+            class="brand-icon"
+            src="/logo.svg"
+            width="36"
+            height="36"
+            alt=""
+          />
+          Tic Tac Toe</a
         ><span class="edition">A little friendly competition</span>
       </header>
       <section class="intro">
@@ -50,6 +53,10 @@
             <button id="next" class="primary">
               Restart round <span aria-hidden="true">↗</span></button
             ><button id="undo" class="secondary">↶ Undo</button>
+          </div>
+          <div id="match-result" class="match-result" hidden>
+            <h3>Final score</h3>
+            <p id="match-summary"></p>
           </div>
           <p id="keyboard-help" class="keyboard-help">
             Tab to a square. Enter or Space to make your move.
@@ -91,6 +98,26 @@
               <option value="hard">Hard · perfect play</option>
             </select>
           </div>
+          <form id="rounds-form">
+            <label for="round-limit">Rounds per match</label>
+            <div class="rounds-control">
+              <input
+                id="round-limit"
+                type="number"
+                min="1"
+                max="99"
+                step="1"
+                value="5"
+                required
+                inputmode="numeric"
+                aria-describedby="rounds-help"
+              /><button class="secondary" type="submit">Apply</button>
+            </div>
+            <p id="rounds-help" class="field-help">
+              1–99 rounds. Applying a new limit resets the match.
+            </p>
+            <p id="rounds-feedback" class="field-help" role="status"></p>
+          </form>
           <div class="player-fields">
             <div>
               <label for="name-x"><span class="x">X</span> Player one</label
@@ -114,8 +141,8 @@
             </div>
           </div>
           <p class="hint">
-            The opening turn alternates each round. Changing setup resets the
-            match.
+            Opening turns alternate. Draws count toward the limit. A match ends
+            early when the lead cannot be caught.
           </p>
         </section>
       </div>

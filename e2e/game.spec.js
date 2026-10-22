@@ -36,7 +36,7 @@ test("completed rounds alternate starters while restart, undo and reset stay con
   await expect(page.locator("#score-draw")).toHaveText("1");
   await page.locator("#reset").click();
   await page.getByRole("button", { name: "Reset match", exact: true }).click();
-  await expect(page.locator("#round")).toHaveText("ROUND 01");
+  await expect(page.locator("#round")).toHaveText("ROUND 01 OF 5");
   await expect(page.locator("#turn")).toHaveText("X");
 });
 test("win, renamed duplicate players, undo, draw, and next round scores", async ({
@@ -57,7 +57,7 @@ test("win, renamed duplicate players, undo, draw, and next round scores", async 
   await expect(page.locator("#status")).toHaveText("Sam's turn");
   await cells(page).nth(2).click();
   await page.getByRole("button", { name: "Next round" }).click();
-  await expect(page.locator("#round")).toHaveText("ROUND 02");
+  await expect(page.locator("#round")).toHaveText("ROUND 02 OF 5");
   await moves(page, [0, 1, 2, 4, 3, 5, 7, 6, 8]);
   await expect(page.locator("#score-draw")).toHaveText("1");
   await page.getByRole("button", { name: "Undo" }).click();
@@ -120,7 +120,7 @@ test("computer opens alternate rounds and undo retains its opening move", async 
   await expect(page.locator("#status")).toHaveText("Player one's turn");
   await page.getByRole("button", { name: "Restart round" }).click();
   await expect(page.locator("#board .o")).toHaveCount(1);
-  await expect(page.locator("#round")).toHaveText("ROUND 02");
+  await expect(page.locator("#round")).toHaveText("ROUND 02 OF 5");
 });
 test("keyboard play, reset dialog dismissal and confirmation", async ({
   page,
