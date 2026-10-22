@@ -1,4 +1,4 @@
-import { freshRound, move, undo, result, chooseMove } from "./game.js";
+import { freshRound, move, undo, result, chooseMove, other } from "./game.js";
 import { initialState, restore, STORAGE_KEY } from "./storage.js";
 
 const $ = (id) => document.getElementById(id);
@@ -76,7 +76,10 @@ function render() {
   });
   $("next").innerHTML =
     `${end ? "Next round" : "Restart round"} <span aria-hidden="true">↗</span>`;
-  $("undo").disabled = state.round.history.length === 0;
+  $("undo").disabled =
+    state.mode === "computer"
+      ? !state.round.board.includes("X")
+      : state.round.history.length === 0;
   for (const mark of ["X", "O"]) {
     $(`score-${mark.toLowerCase()}`).textContent = state.scores[mark];
     $(`label-${mark.toLowerCase()}`).textContent = name(mark);
@@ -103,8 +106,10 @@ function resetMatch() {
   render();
 }
 $("next").addEventListener("click", () => {
-  if (result(state.round.board)) state.roundNumber++;
-  state.round = freshRound();
+  const completed = Boolean(result(state.round.board));
+  const starter = completed ? other(state.round.starter) : state.round.starter;
+  if (completed) state.roundNumber++;
+  state.round = freshRound(starter);
   render();
   cells[0].focus();
 });

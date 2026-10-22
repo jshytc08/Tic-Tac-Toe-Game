@@ -19,8 +19,8 @@ export function result(board) {
       ? { winner: "draw", line: [] }
       : null;
 }
-export function freshRound() {
-  return { board: Array(9).fill(null), history: [], turn: "X" };
+export function freshRound(starter = "X") {
+  return { board: Array(9).fill(null), history: [], turn: starter, starter };
 }
 export function move(round, index) {
   if (
@@ -33,14 +33,29 @@ export function move(round, index) {
     return round;
   const board = [...round.board];
   board[index] = round.turn;
-  return { board, history: [...round.history, index], turn: other(round.turn) };
+  return {
+    ...round,
+    board,
+    history: [...round.history, index],
+    turn: other(round.turn),
+  };
 }
 export function undo(round, computer = false) {
   const history = [...round.history];
   if (!history.length) return round;
-  history.pop();
-  if (computer && history.length % 2 === 1) history.pop();
-  return history.reduce((state, index) => move(state, index), freshRound());
+  if (computer) {
+    // Return to the last human decision, retaining a computer opening move.
+    const lastHuman = history.findLastIndex(
+      (_, index) =>
+        (index % 2 === 0 ? round.starter : other(round.starter)) === "X",
+    );
+    if (lastHuman === -1) return round;
+    history.length = lastHuman;
+  } else history.pop();
+  return history.reduce(
+    (state, index) => move(state, index),
+    freshRound(round.starter),
+  );
 }
 export function chooseMove(board, difficulty = "hard", random = Math.random) {
   if (result(board)) return null;

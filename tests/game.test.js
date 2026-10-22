@@ -79,6 +79,7 @@ test("hard computer cannot lose against any human continuation", () => {
       });
   }
   explore(freshRound());
+  explore(freshRound("O"));
   assert.ok(endings > 0);
 });
 test("storage restores history rather than trusting persisted board or turn", () => {
@@ -99,5 +100,40 @@ test("malformed, unsafe, or impossible saved games reset safely", () => {
   }
   const state = initialState();
   state.scores.X = -1;
+  assert.deepEqual(restore(JSON.stringify(state)), initialState());
+});
+test("O-first rounds preserve their starter through moves and undo", () => {
+  const opening = freshRound("O");
+  const first = move(opening, 0);
+  assert.equal(first.board[0], "O");
+  assert.equal(first.turn, "X");
+  assert.deepEqual(undo(first), opening);
+  assert.equal(undo(first, true), first);
+  const humanMove = move(first, 4);
+  assert.deepEqual(undo(humanMove, true), first);
+  const reply = move(humanMove, 1);
+  assert.deepEqual(undo(reply, true), first);
+  const won = [0, 3, 1, 4, 2].reduce(
+    (round, index) => move(round, index),
+    opening,
+  );
+  assert.equal(result(won.board).winner, "O");
+  const previous = undo(won, true);
+  assert.deepEqual(previous.history, [0, 3, 1]);
+  assert.equal(previous.turn, "X");
+  assert.equal(previous.starter, "O");
+});
+test("storage restores O-first rounds and migrates legacy saves without changing played marks", () => {
+  const state = initialState();
+  state.roundNumber = 2;
+  state.round = move(freshRound("O"), 4);
+  assert.deepEqual(restore(JSON.stringify(state)), state);
+  delete state.round.starter;
+  const legacyPlayed = restore(JSON.stringify(state));
+  assert.equal(legacyPlayed.round.board[4], "X");
+  assert.equal(legacyPlayed.round.starter, "X");
+  state.round.history = [];
+  assert.equal(restore(JSON.stringify(state)).round.turn, "O");
+  state.round.starter = "bad";
   assert.deepEqual(restore(JSON.stringify(state)), initialState());
 });

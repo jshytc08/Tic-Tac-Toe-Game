@@ -45,7 +45,16 @@ export function restore(raw) {
       return base;
     if (!Array.isArray(data.round?.history) || data.round.history.length > 9)
       return base;
-    let round = freshRound();
+    // Keep played legacy rounds intact; empty ones can adopt fair turn order.
+    const starter =
+      data.round.starter ??
+      (data.round.history.length
+        ? "X"
+        : data.roundNumber % 2 === 0
+          ? "O"
+          : "X");
+    if (!["X", "O"].includes(starter)) return base;
+    let round = freshRound(starter);
     for (const index of data.round.history) {
       const next = move(round, index);
       if (next === round) return base;

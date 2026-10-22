@@ -15,11 +15,11 @@ Open the local URL printed in the terminal. For a production build, run `npm run
 
 ## Play
 
-- X always starts. Players keep their marks and scores across rounds, even when names change or match.
+- X opens round one; the opening player alternates after every completed round, including draws. Players keep their marks and scores, even when names change or match.
 - Local mode alternates two players; computer mode makes you X and the computer O.
 - Easy chooses random legal moves. Medium mixes random moves with perfect play. Hard uses minimax and cannot be beaten.
-- Undo reverses the last move and any resulting score. Against the computer, it returns to your previous decision, including when a reply is pending.
-- Restart clears an unfinished round without changing scores. Next round keeps completed scores. Reset match clears scores and the board after confirmation.
+- Undo reverses the last move and any resulting score while preserving the round's starter. Against the computer, it returns to your previous decision, including when a reply is pending. A computer opening move stays on the board; undo is available after your first move.
+- Restart clears an unfinished round without changing scores or its starter. Next round keeps completed scores and alternates the starter. Reset match clears scores and the board after confirmation, with X opening again.
 - Changing opponent or difficulty begins a fresh match. Names remain.
 - Board buttons work with Tab, Enter, and Space. Results are announced through a live status region; reset uses a native keyboard-accessible dialog.
 

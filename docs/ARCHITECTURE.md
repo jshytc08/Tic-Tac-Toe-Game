@@ -7,11 +7,11 @@
 ## State invariants
 
 - Marks X and O are stable identities; names are display text inserted with `textContent`.
-- A round starts with X, alternates marks, and accepts no moves after a win/draw.
+- Each round records its `starter`. X opens a new match; completed rounds alternate the starter. Moves alternate marks and stop after a win/draw.
 - A terminal move increments exactly one score. Undo removes that score before restoring the earlier round.
-- Restarting a finished round advances the round number and retains its score; restarting an unfinished round keeps its number.
+- Advancing a finished round increments its number, retains its score, and switches its starter. Restarting an unfinished round keeps its number and starter. Undo rebuilds from that starter; computer undo removes moves back to the last human decision, retaining any opening O move.
 - Computer mode reserves O. Every render cancels the previous pending reply, then schedules one only when a live round needs O. Restart, undo, and settings changes therefore invalidate pending work.
-- Persistence is optional. Saved board/turn values are ignored; only validated legal history is replayed. Invalid data returns a fresh match. There is no cross-tab synchronization.
+- Persistence is optional. Saved board/turn values are ignored; validated legal history is replayed from the saved starter. Legacy saves without a starter retain X for rounds already played; empty legacy rounds adopt X on odd rounds and O on even rounds. Invalid data returns a fresh match. There is no cross-tab synchronization.
 
 ## Verification strategy
 

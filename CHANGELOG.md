@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.1 — 2026-10-22
+
+- Fixed the hard-coded X starter: completed rounds now alternate opening players while keeping player marks and scores stable.
+- Preserved starters during restart, undo, and reload, including computer-first rounds and legacy saved matches.
+- Added regression coverage for alternating starts and exhaustive hard-computer play from either starter.
+
 ## 2.0.0 — 2026-10-22
 
 - Replaced fixed-size CDN-styled UI with responsive local styles, semantic buttons, labeled settings, live status, and a native reset dialog.

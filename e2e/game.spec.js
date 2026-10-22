@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+import { chooseMove } from "../src/game.js";
 const cells = (page) => page.locator("#board button");
 async function moves(page, indices) {
   for (const index of indices) await cells(page).nth(index).click();
@@ -7,6 +8,36 @@ async function moves(page, indices) {
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
+});
+test("completed rounds alternate starters while restart, undo and reset stay consistent", async ({
+  page,
+}) => {
+  await moves(page, [0, 3, 1, 4, 2]);
+  await page.getByRole("button", { name: "Next round" }).click();
+  await expect(page.locator("#turn")).toHaveText("O");
+  await cells(page).nth(0).click();
+  await expect(cells(page).nth(0)).toHaveText("O");
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(page.locator("#turn")).toHaveText("O");
+  await page.getByRole("button", { name: "Restart round" }).click();
+  await expect(page.locator("#turn")).toHaveText("O");
+  await page.reload();
+  await expect(page.locator("#turn")).toHaveText("O");
+  await moves(page, [0, 3, 1, 4, 2]);
+  await expect(page.locator("#score-o")).toHaveText("1");
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(page.locator("#score-o")).toHaveText("0");
+  await expect(page.locator("#turn")).toHaveText("O");
+  await page.getByRole("button", { name: "Restart round" }).click();
+  await moves(page, [0, 1, 2, 4, 3, 5, 7, 6, 8]);
+  await page.getByRole("button", { name: "Next round" }).click();
+  await expect(page.locator("#turn")).toHaveText("X");
+  await expect(page.locator("#score-x")).toHaveText("1");
+  await expect(page.locator("#score-draw")).toHaveText("1");
+  await page.locator("#reset").click();
+  await page.getByRole("button", { name: "Reset match", exact: true }).click();
+  await expect(page.locator("#round")).toHaveText("ROUND 01");
+  await expect(page.locator("#turn")).toHaveText("X");
 });
 test("win, renamed duplicate players, undo, draw, and next round scores", async ({
   page,
@@ -50,6 +81,46 @@ test("computer move, paired undo, and cancellation during thinking", async ({
   await page.getByRole("button", { name: "Restart round" }).click();
   await page.waitForTimeout(650);
   await expect(page.locator("#board .x, #board .o")).toHaveCount(0);
+});
+test("computer opens alternate rounds and undo retains its opening move", async ({
+  page,
+}) => {
+  await page.locator("#mode").selectOption("computer");
+  await page.locator("#difficulty").selectOption("hard");
+  // Perfect human play reaches a draw against perfect computer play.
+  while (
+    await page
+      .locator("#next")
+      .textContent()
+      .then((text) => text.includes("Restart"))
+  ) {
+    const board = await cells(page).allTextContents();
+    const humanMove = chooseMove(
+      board.map((mark) => (mark === "X" ? "O" : mark === "O" ? "X" : null)),
+    );
+    await cells(page).nth(humanMove).click();
+    await expect(page.locator("#status")).not.toHaveText(
+      "Computer is thinking…",
+    );
+  }
+  await page.getByRole("button", { name: "Next round" }).click();
+  await expect(page.locator("#board .o")).toHaveCount(1);
+  await expect(page.locator("#board .x")).toHaveCount(0);
+  await expect(page.locator("#undo")).toBeDisabled();
+  const opening = await cells(page).allTextContents();
+  await cells(page)
+    .nth(opening.findIndex((mark) => !mark))
+    .click();
+  await expect(page.locator("#board .o")).toHaveCount(2);
+  await page.locator("#undo").click();
+  await expect(page.locator("#board .o")).toHaveCount(1);
+  await expect(page.locator("#board .x")).toHaveCount(0);
+  await page.reload();
+  await expect(page.locator("#board .o")).toHaveCount(1);
+  await expect(page.locator("#status")).toHaveText("Player one's turn");
+  await page.getByRole("button", { name: "Restart round" }).click();
+  await expect(page.locator("#board .o")).toHaveCount(1);
+  await expect(page.locator("#round")).toHaveText("ROUND 02");
 });
 test("keyboard play, reset dialog dismissal and confirmation", async ({
   page,
