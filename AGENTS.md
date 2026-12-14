@@ -19,3 +19,7 @@ Update README for user-facing behavior/setup changes, architecture notes for cha
 ## Graphify
 
 When the user invokes `/graphify`, read the installed graphify skill before acting. If a knowledge graph exists, use it for repository queries before rebuilding it.
+
+## Project Context
+
+For project status, session history, related work, or "save progress", read the Project Context routing file at `C:/Users/DESKTOP/Documents/Personal Projects/Project Context/AGENTS.md` and follow its route for this workspace. Keep these workspace instructions in effect.
